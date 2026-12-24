@@ -890,7 +890,7 @@ function autopilot(){const left=houses.filter(h=>!h.done);if(!left.length)return
 /* ---------- flight ---------- */
 let camYaw=0,tickS=11;const camPos=V(0,30,-160),look=V();
 function flight(dt){
-  let c;if(G.auto||state!=='play')c=autopilot();else c={x:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+stick.x,-1,1),y:clamp((key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)-stick.y,-1,1),b:key.ShiftLeft||key.ShiftRight||tBoost,d:key.Space||tDrop};
+  let c;if(G.auto||state!=='play')c=autopilot();else c={x:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+stick.x,-1,1),y:clamp((key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)+stick.y,-1,1),b:key.ShiftLeft||key.ShiftRight||tBoost,d:key.Space||tDrop};
   /* early villages: with the keys released, the sleigh eases towards the next house and a good dropping height */
   let ease=1;if(help>0&&state==='play'&&!G.auto&&next&&!next.done&&!dropCam){const dx=next.ch.x-P.pos.x,dz=next.ch.z-P.pos.z,a=wrap(Math.atan2(dx,dz)-P.yaw),d=Math.hypot(dx,dz);
     if(d<38&&Math.abs(a)>.6)ease=lerp(1,.45,help); /* a tighter turn, so that circling a house always leads to it */
