@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Chimney Challenge</title>
-<meta name="claude:search" content="Chimney Challenge is a 3D Christmas flying game. The player steers Santa's sleigh and nine reindeer over snowy night villages from a chase camera and drops presents down chimneys before the timer runs out, collecting carrots for boost and plum puddings for time under the northern lights. Each village looks different, plays faster and is harder; there are easy, medium and hard settings. Arcade delivery game with keyboard and touch controls, music, streaks and a high score.">
+<meta name="claude:search" content="Chimney Challenge is a 3D Christmas flying game. The player steers Santa's sleigh and nine reindeer over snowy night villages from a chase camera and drops presents down chimneys before the timer runs out, collecting gold and silver coins for points under the northern lights. Each village looks different, plays faster and is harder; there are easy, medium and hard settings. Arcade delivery game with keyboard and touch controls, music, streaks and a high score.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Berkshire+Swash&display=swap">
 <style>
@@ -23,9 +23,6 @@ h1,h2,.num{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-heig
 #clock.low .num{color:#ff8a70;animation:beat .5s infinite alternate}
 @keyframes beat{to{transform:scale(1.1)}}
 #mult{display:inline-block;background:var(--red);border-radius:6px;padding:1px 9px;font-weight:800;margin-top:4px;text-shadow:none}
-#boost{position:absolute;top:calc(26px + clamp(40px,7vw,68px));left:50%;transform:translateX(-50%);width:min(240px,34vw);text-align:center;display:flex;flex-direction:column-reverse}
-#boost div{height:14px;border:2px solid var(--ink);border-radius:8px;background:#0a1530aa;overflow:hidden}
-#boost i{display:block;height:100%;width:100%;transform-origin:left;background:var(--gold)}
 #meter{position:absolute;left:calc(50% + 140px);top:42%;width:64px;text-align:center}
 #bar{position:relative;width:30px;height:230px;margin:0 auto 8px;border:3px solid var(--ink);border-radius:15px;background:#0a1530cc;overflow:hidden;box-shadow:0 4px 14px #0007}
 #bar b,#bar i{position:absolute;left:0;right:0;top:50%}
@@ -83,12 +80,10 @@ kbd{display:inline-block;min-width:32px;text-align:center;font:800 15px "Alegrey
 #stick i{position:absolute;left:41px;top:41px;width:52px;height:52px;border-radius:50%;background:var(--ink)}
 #touch button{position:fixed;border-radius:50%;padding:0}
 #tDrop{right:24px;bottom:34px;width:104px;height:104px;background:var(--red);font-size:22px}
-#tBoost{right:124px;bottom:122px;width:74px;height:74px}
 @media(max-width:600px){#left{left:14px}#right{right:14px}#screen{justify-content:flex-end;padding-bottom:9vh;background:linear-gradient(#08163100 35%,#081631e0 80%)}}
-@media(orientation:portrait){.touch #stick{bottom:80px}.touch #tDrop{bottom:84px}.touch #tBoost{bottom:172px}.touch #screen{padding-bottom:88px}}
+@media(orientation:portrait){.touch #stick{bottom:80px}.touch #tDrop{bottom:84px}.touch #screen{padding-bottom:88px}}
 @media(orientation:portrait) and (max-height:580px){.touch #meter{top:20%}.touch #bar{height:130px}}
-@media(max-width:350px){#tBoost{width:62px;height:62px;right:104px}}
-@media(orientation:landscape) and (max-height:480px){.touch #meter{right:212px;top:26%}.touch #bar{height:140px}.touch #banner{top:32%}}
+@media(orientation:landscape) and (max-height:480px){.touch #meter{right:142px;top:26%}.touch #bar{height:140px}.touch #banner{top:32%}}
 @media(prefers-reduced-motion:reduce){@keyframes win{0%,100%{opacity:0}15%,75%{opacity:1}}#clock.low .num{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -99,13 +94,12 @@ kbd{display:inline-block;min-width:32px;text-align:center;font:800 15px "Alegrey
   <div id="left"><div class="cap">Score</div><div class="num" id="score">0</div><div id="mult" hidden></div></div>
   <div id="clock"><div class="num" id="time">0:00</div></div>
   <div id="right"><div class="cap">Houses</div><div class="num" id="houses">0 / 0</div></div>
-  <div id="boost"><span class="cap">Boost</span><div><i></i></div></div>
   <svg id="arrow" viewBox="-12 -12 24 24"><path d="M11 0L-8 9L-3 0L-8 -9Z"/></svg>
   <div id="meter"><div id="bar"><b></b><b></b><i></i></div><span>Drop</span></div>
   <div id="win"><h2></h2><b></b></div>
   <div id="banner"><h2></h2><div class="cap"></div></div>
 </div>
-<div id="touch" hidden><div id="stick"><i></i></div><button id="tBoost">Boost</button><button id="tDrop">Drop</button></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tDrop">Drop</button></div>
 <div id="screen">
   <h1 id="title">Chimney Challenge</h1>
   <dl id="stats" hidden></dl>
@@ -115,7 +109,6 @@ kbd{display:inline-block;min-width:32px;text-align:center;font:800 15px "Alegrey
     <span><kbd>←</kbd><kbd>→</kbd></span><span>Steer</span>
     <span><kbd>↑</kbd><kbd>↓</kbd></span><span>Dive and climb</span>
     <span><kbd>Space</kbd></span><span>Drop a present</span>
-    <span><kbd>Shift</kbd></span><span>Boost</span>
     <span><kbd>M</kbd></span><span>Music</span>
     <span><kbd>P</kbd></span><span>Pause</span>
   </div>
@@ -383,18 +376,13 @@ const goldMat=(()=>{const c=document.createElement('canvas');c.width=512;c.heigh
 const bulbGeo=new T.IcosahedronGeometry(.17,1),bulbMat=new T.MeshBasicMaterial({color:new T.Color(2.6,2.6,2.6)});
 /* pickups shine in their own colours, whatever the light around them */
 const shine=(k,rough)=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:rough});m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*'+k.toFixed(2)+';')};m.customProgramCacheKey=()=>'shine'+k;return m};
-const carrotGeo=(()=>{const P=[limb([0,-1.7,0],[0,.75,0],.07,.62,'#ff6200',14),ball(.62,0,.75,0,'#ff6200',1,.42,1,14)];
-  for(let i=0;i<5;i++){const y=-1.1+i*.4,q=.62*(y+1.75)/2.5;P.push(paint(new T.TorusGeometry(q*.99+.03,.035,5,14).rotateX(Math.PI/2).translate(0,y,0),'#ffa02e'))}
-  for(let i=0;i<6;i++){const a=i/6*TAU;P.push(limb([0,.9,0],[Math.sin(a)*.55,2,Math.cos(a)*.55],.1,.14,i%2?'#22d83c':'#12b52e',6),ball(.2,Math.sin(a)*.58,2.05,Math.cos(a)*.58,'#5cff4a',1,1.5,1,7))}return merge(P)})();
-const puddingGeo=(()=>{const P=[ball(1.15,0,0,0,'#9a4015',1,.94,1,22)];
-  for(let i=0;i<34;i++){const y=.35-i/34*1.25,q=Math.sqrt(1-y*y),a=i*2.4;P.push(ball(.11,Math.sin(a)*q*1.13,y*1.07,Math.cos(a)*q*1.13,['#4a1408','#ff3b2e','#4a1408','#ffc21f','#4a1408','#35d04a'][i%6],1,.8,1,6))}
-  P.push(paint(new T.SphereGeometry(1.2,24,10,0,TAU,0,1.12).scale(1,.96,1),'#fff6e6'));for(let i=0;i<10;i++){const a=i/10*TAU,l=[.1,.42,.2,.55,.28][i%5];P.push(limb([Math.sin(a)*1.06,.52,Math.cos(a)*1.06],[Math.sin(a)*1.17,.42-l,Math.cos(a)*1.17],.2,.13,'#fff6e6',8),ball(.14,Math.sin(a)*1.17,.4-l,Math.cos(a)*1.17,'#fff6e6',1,1,1,7))}
-  for(const k of[-1,1]){P.push(ball(.36,k*.38,1.28,0,'#14c93c',1.3,.28,.6,8));for(const q of[-1,0,1])P.push(paint(new T.ConeGeometry(.1,.26,5).rotateZ(-k*1.57).translate(k*(.5+Math.abs(q)*-.12)+k*.2,1.3,q*.2),'#14c93c'))}
-  for(const[x,z]of[[0,.14],[.13,-.08],[-.13,-.08]])P.push(ball(.15,x,1.38,z,'#ff1226',1,1,1,9));P.push(paint(new T.TorusGeometry(1.05,.09,6,30).rotateX(Math.PI/2).translate(0,-1.0,0),'#ffc21f'),limb([0,-1.08,0],[0,-.98,0],.95,1.05,'#fff4e0',24));return merge(P)})();
-const puddingMat=shine(.62,.3),propMat=shine(.3,.5);
-const haloMat=new T.SpriteMaterial({map:soft,color:'#ff5fa8',transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false});
-const carrotMat=shine(.75,.35);
-const carrotHalo=new T.SpriteMaterial({map:soft,color:'#ff8a1c',transparent:true,opacity:.38,blending:T.AdditiveBlending,depthWrite:false});
+/* coin: milled edge, raised rim and a raised star on both faces */
+const coinGeo=(()=>{const P=[paint(new T.CylinderGeometry(1,1,.2,36).rotateX(Math.PI/2),'#ffffff')];for(const k of[-1,1])P.push(paint(new T.TorusGeometry(.93,.1,8,36).translate(0,0,k*.1),'#ffffff'),paint(starGeo.clone().scale(.42,.42,.3).translate(0,0,k*.1),'#ffffff'));
+  for(let i=0;i<36;i++)P.push(box(.05,.09,.2,0,1.01,0,'#ffffff').rotateZ(i/36*TAU));return merge(P)})();
+const coinMat=(c,e)=>{const m=goldMat.clone();m.color.set(c);m.emissive=new T.Color(e);m.emissiveIntensity=.55;return m};
+const COINS=[{pts:50,mat:coinMat('#ffc62e','#b86a00'),glow:'#ffb52a',spark:['#ffd23e','#fff3c0','#ffae1c']},{pts:20,mat:coinMat('#e6eefc','#5a6c92'),glow:'#a8c8ff',spark:['#ffffff','#cfe0ff','#9fb8e8']}];
+for(const c of COINS)c.halo=new T.SpriteMaterial({map:soft,color:c.glow,transparent:true,opacity:.42,blending:T.AdditiveBlending,depthWrite:false});
+const propMat=shine(.3,.5);
 const balloonGeo=(()=>{const g=paint(new T.SphereGeometry(4.2,24,16).scale(1,1.12,1),'#fff8f0'),p=g.attributes.position,c=g.attributes.color;
   for(let i=0;i<p.count;i+=3){const x=p.getX(i)+p.getX(i+1)+p.getX(i+2),z=p.getZ(i)+p.getZ(i+1)+p.getZ(i+2),k=Math.floor((Math.atan2(x,z)/TAU+.5)*12)%4;tmpC.set(k===0?'#d3202f':k===2?'#2c7a45':'#fff4e2');for(let j=0;j<3;j++)tmpC.toArray(c.array,(i+j)*3)}
   const P=[g,box(1.7,1.3,1.7,0,-6.7,0,'#8a5a34'),box(1.9,.25,1.9,0,-6,0,'#c8202f'),limb([0,-4.8,0],[0,-4.2,0],1,1.5,'#ffcf5c',14)];for(const a of[-1,1])for(const b of[-1,1])P.push(limb([a*.8,-6,b*.8],[a*1.2,-4,b*1.2],.04,.04,'#5b3822',5));return merge(P)})();
@@ -405,7 +393,7 @@ const guide=new T.Group();{const s=new T.Shape();[[0,-2.6],[2.3,.1],[.95,.1],[.9
   const e=[[0,-2.75],[1.2,-1.35],[2.35,.1],[.95,.2],[.95,1.5],[.95,2.85],[0,2.85],[-.95,2.85],[-.95,1.5],[-.95,.2],[-2.35,.1],[-1.2,-1.35]];for(const f of[-1,1])e.forEach(([x,y])=>{const b=new T.Mesh(new T.SphereGeometry(.24,8,6),new T.MeshBasicMaterial({color:new T.Color(3,2,.6),fog:false,depthTest:false,transparent:true}));b.renderOrder=7;b.position.set(x,y,f*.5);guide.add(b)});
   const h=new T.Sprite(new T.SpriteMaterial({map:soft,color:'#ff3a20',transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,fog:false}));h.scale.setScalar(13);h.renderOrder=5;guide.add(h)}
 scene.add(guide);
-const KEEP=[beamGeo,rimGeo,starGeo,bulbGeo,carrotGeo,balloonGeo,puddingGeo];
+const KEEP=[beamGeo,rimGeo,starGeo,bulbGeo,coinGeo,balloonGeo];
 let roads=[];
 const nearRoad=(x,z,d)=>roads.some(q=>q.some(p=>Math.abs(p[0]-x)<d&&Math.abs(p[1]-z)<d&&Math.hypot(p[0]-x,p[1]-z)<d));
 function dress(X,Z){
@@ -463,7 +451,7 @@ const VILLAGES=['Snowbury','Pinewick','Frostcombe','Hollybeck','Candlemere','Ick
 /* Easy keeps full flying help for five villages and then fades it to about a third. Medium starts with some help. Hard has none. */
 const MODES={easy(l){const n=Math.min(3+l,16);return{n,slack:.45*Math.max(clamp(1-(l-4)/7,.35,1),.6),time:Math.round(40+n*Math.max(7,13-l*.6)),cap:Math.max(3,5.2-l*.17),speed:Math.min(13+l*1.35,34),wind:l<5?0:Math.min((l-4)*.8,5),snow:Math.min(.62+l*.05,1),balloons:l<4?0:Math.min(l-3,9),help:clamp(1-(l-4)/7,.35,1),penalty:l<4?0:l<7?2:3}},
   medium(l){const n=Math.min(5+Math.round(l*1.5),18);return{n,slack:.18,time:Math.round(32+n*Math.max(5.6,9.5-l*.45)),cap:Math.max(2.5,4.2-l*.17),speed:Math.min(18+l*1.8,40),wind:l<3?0:Math.min((l-2)*1,6),snow:Math.min(.62+l*.06,1),balloons:l<2?0:Math.min(l*2-2,11),help:clamp(.6-l*.07,.12,.6),penalty:l<1?0:2}},
-  hard(l){const n=Math.min(6+l*2,20);return{n,slack:0,time:Math.round(26+n*Math.max(6.4,7.4-l*.2)),cap:Math.max(2.1,3.4-l*.17),speed:Math.min(23+l*2.3,44),wind:l<2?0:Math.min((l-1)*1.3,7),snow:Math.min(.62+l*.07,1),balloons:Math.min(l*2,12),help:0,penalty:3}}};
+  hard(l){const n=Math.min(6+l*2,20);return{n,slack:0,time:Math.round(26+n*Math.max(7.4,7.8-l*.1)),cap:Math.max(2.1,3.4-l*.17),speed:Math.min(23+l*2.3,44),wind:l<2?0:Math.min((l-1)*1.3,7),snow:Math.min(.62+l*.07,1),balloons:Math.min(l*2,12),help:0,penalty:3}}};
 let mode='easy';try{const m=localStorage.getItem('chimney-mode');if(m in MODES)mode=m}catch{}
 const plan=l=>({...MODES[mode](l),name:VILLAGES[l%VILLAGES.length]});
 let stars=[];
@@ -608,10 +596,9 @@ function buildWorld(l){
   {const spots=[];guard=0;while(spots.length<34&&guard++<3000){const a=rnd(0,TAU),r=rnd(22,R+18),x=Math.sin(a)*r,z=Math.cos(a)*r;if(nearRoad(x,z,5)||Math.abs(Math.hypot(x,z)-TRACK)<4||Math.hypot(x-STOP.x,z-STOP.z)<10||Math.hypot(x-X,z-Z)<16||Math.hypot(x-FAIR.x,z-FAIR.z)<8||Math.hypot(x-lake.x,z-lake.z)<lake.r*1.3||solids.some(h=>Math.hypot(h.x-x,h.z-z)<9.5)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.5))continue;spots.push([x,z])}
    const im=new T.InstancedMesh(makeProp(),propMat,spots.length);im.castShadow=true;spots.forEach(([x,z],i)=>{const k=1+(i%4)*.18;im.setMatrixAt(i,m.compose(V(x,ground(x,z),z),q.setFromAxisAngle(UP,i*1.7),V(k,k,k)))});im.computeBoundingSphere();world.add(im)}
   dress(X,Z);buildTrain(l);
-  /* carrots, mostly on the routes between houses */
-  stars=[];for(let i=0;i<Math.min(2+Math.ceil(pl.n/3),7);i++){const A=pick(houses),B2=pick(houses),t=rnd(.25,.75),x=lerp(A.x,B2.x,t)+rnd(-12,12),z=lerp(A.z,B2.z,t)+rnd(-12,12),o=new T.Mesh(carrotGeo,carrotMat),h=new T.Sprite(carrotHalo);h.scale.setScalar(6);o.add(h);o.scale.setScalar(1.35);o.rotation.z=.45;o.position.set(x,Math.max(surface(x,z)+rnd(11,17),Math.hypot(x,z)<14?ground(0,0)+21:-99),z);world.add(o);stars.push({o,off:0})}
-  /* plum puddings: a few in each village, each taken once, for extra time */
-  for(let i=0;i<Math.min(4+Math.floor(l/2),7);i++){const a=(i+rnd(-.25,.25))/Math.min(4+Math.floor(l/2),7)*TAU,d=rnd(.45,.9)*R,x=Math.sin(a)*d,z=Math.cos(a)*d,o=new T.Mesh(puddingGeo,puddingMat),h=new T.Sprite(haloMat);h.scale.setScalar(7);o.add(h);o.scale.setScalar(1.35);o.position.set(x,Math.max(surface(x,z)+rnd(10,15),...obstacles.map(q=>Math.hypot(q.x-x,q.z-z)<q.r+5?q.top+5:-99)),z);world.add(o);stars.push({o,off:0,pud:true})}
+  /* coins in short rows round the village: a gold one between two silver ones */
+  stars=[];{const N=Math.min(4+Math.floor(l/2),7);for(let i=0;i<N;i++){const a=(i+rnd(-.25,.25))/N*TAU,d=rnd(.45,.9)*R,b=rnd(0,TAU),row=[-1,0,1].map(k=>[Math.sin(a)*d+Math.sin(b)*k*6.5,Math.cos(a)*d+Math.cos(b)*k*6.5]),y=rnd(10,14)+Math.max(...row.map(([x,z])=>Math.max(surface(x,z),...obstacles.map(q=>Math.hypot(q.x-x,q.z-z)<q.r+5?q.top-6:-99))));
+    row.forEach(([x,z],k)=>{const kind=COINS[k===1?0:1],o=new T.Mesh(coinGeo,kind.mat),h=new T.Sprite(kind.halo);h.scale.setScalar(4);o.add(h);o.scale.setScalar(k===1?2:1.65);o.position.set(x,y,z);world.add(o);stars.push({o,kind,spin:k*.5})})}}
   /* festive balloons drift across the routes from the second village onwards */
   balloons=[];for(let i=0;i<pl.balloons;i++){const o=mesh(balloonGeo,balloonMat);world.add(o);balloons.push({o,r:rnd(35,R),a:rnd(0,TAU),v:(rnd()<.5?-1:1)*(2+l*.35),h:rnd(17,25)})}
 }
@@ -747,7 +734,7 @@ const sfx={
   miss(){if(!ac)return;const t=ac.currentTime;hiss(t,.28,.35,420,'lowpass');tone(150,t,.22,.2,'sine',master,70)},
   bump(){if(!ac)return;const t=ac.currentTime;hiss(t,.35,.6,300,'lowpass');tone(110,t,.3,.45,'triangle',master,45)},
   star(){if(!ac)return;const t=ac.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(f,t+i*.045,.3,.12,'triangle'))},
-  pud(){if(!ac)return;const t=ac.currentTime;[784,988,1175,1568,1976].forEach((f,i)=>chimeN(f,t+i*.06,.17))},
+  coin(gold){if(!ac)return;const t=ac.currentTime;(gold?[988,1319,1976]:[1175,1568]).forEach((f,i)=>chimeN(f,t+i*.07,gold?.17:.12))},
   whistle(){if(!ac)return;const t=ac.currentTime;for(const[a,d]of[[0,.35],[.45,.8]])for(const f of[523,659,784]){tone(f,t+a,d,.06,'triangle');tone(f*1.006,t+a,d,.04,'sine')}hiss(t,1.2,.04,2600)},
   boom(){if(!ac)return;const t=ac.currentTime;tone(95,t,.35,.16,'sine',master,38);hiss(t,.4,.13,700,'lowpass');for(let i=0;i<7;i++)hiss(t+.15+Math.random()*.5,.04,.07,5200,'highpass')},
   tick(){if(!ac)return;tone(1200,ac.currentTime,.06,.16,'square')},
@@ -771,15 +758,15 @@ function sequencer(){if(!ac||ac.state!=='running')return;if(nextT<ac.currentTime
 setInterval(sequencer,60);
 
 /* ---------- game state ---------- */
-let state='title',clockT=0,shake=0,fovKick=0;
-const G={score:0,time:60,total:60,combo:0,best:0,done:0,delivered:0,boost:100,auto:false,cap:3};
+let state='title',clockT=0,shake=0;
+const G={score:0,time:60,total:60,combo:0,best:0,done:0,delivered:0,auto:false,cap:3};
 const P={pos:V(0,22,-120),yaw:0,rate:0,vy:0,pitch:0,speed:24,cool:0,bump:0,roll:0};
-const vel=V(),wind=V();let help=1,penalty=0,cruise=13,force=0,surge=0,next=null;
+const vel=V(),wind=V();let help=1,penalty=0,cruise=13,force=0,next=null;
 let hi=0;const hiKey=()=>mode==='easy'?'chimney-best':'chimney-best-'+mode,readBest=()=>{hi=0;try{hi=+localStorage.getItem(hiKey())||0}catch{}};readBest();
-const key={};let stick={x:0,y:0},tDrop=false,tBoost=false,dropHeld=false;
+const key={};let stick={x:0,y:0},tDrop=false,dropHeld=false;
 const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
 
-function startLevel(l){level=l;buildWorld(l);const p=plan(l);G.time=G.total=p.time;G.done=0;G.cap=p.cap;G.boost=40;cruise=p.speed;force=p.wind;surge=0;next=null;snowU.amount.value=p.snow;G.combo=0;
+function startLevel(l){level=l;buildWorld(l);const p=plan(l);G.time=G.total=p.time;G.done=0;G.cap=p.cap;cruise=p.speed;force=p.wind;next=null;snowU.amount.value=p.snow;G.combo=0;
   gifts.forEach(g=>scene.remove(g.m));gifts=[];rests.forEach(q=>scene.remove(q.m));rests=[];clearStars();works=[];cheer=9;dropCam=null;turnN.fill(0);climbN.fill(0);
   Object.assign(P,{yaw:0,rate:0,vy:0,pitch:0,speed:cruise,cool:0,bump:0});help=p.help;penalty=p.penalty;const z0=-Math.min(80+p.n*6,140);P.pos.set(0,ground(0,z0)+20,z0);camPos.set(0,P.pos.y+14,z0-25);camYaw=0;tickS=11}
 function banner(a,b){$('banner').children[0].textContent=a;$('banner').children[1].textContent=b;$('banner').style.transition='';$('banner').classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').classList.remove('on'),2600)}
@@ -817,7 +804,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const c=
 addEventListener('keyup',e=>{key[e.code]=false});
 {const s=$('stick'),k=s.firstElementChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-70)/52,y=(e.clientY-r.top-70)/52;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick={x,y:-y};k.style.transform=`translate(${x*42}px,${y*42}px)`};
  s.onpointerdown=e=>{id=e.pointerId;s.setPointerCapture(id);mv(e)};s.onpointermove=e=>{if(e.pointerId===id)mv(e)};s.onpointerup=s.onpointercancel=()=>{id=null;stick={x:0,y:0};k.style.transform=''};
- const hold=(b,f)=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);f(true)};b.onpointerup=b.onpointercancel=()=>f(false)};hold($('tDrop'),v=>tDrop=v);hold($('tBoost'),v=>tBoost=v)}
+ const hold=(b,f)=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);f(true)};b.onpointerup=b.onpointercancel=()=>f(false)};hold($('tDrop'),v=>tDrop=v)}
 addEventListener('contextmenu',e=>{if(isTouch)e.preventDefault()});
 
 const proj=V();
@@ -827,7 +814,7 @@ const praise=()=>PRAISE[said=(said+1+Math.floor(Math.random()*(PRAISE.length-1))
 function pop(p,text,bad){if(state!=='play')return;proj.copy(p).project(camera);if(proj.z>1)return;const d=document.createElement('div');d.className='pop'+(bad?' bad':'');d.textContent=text;
   d.style.left=clamp((proj.x+1)*50,12,88)+'%';d.style.top=clamp((1-proj.y)*50,22,80)+'%';$('hud').append(d);setTimeout(()=>d.remove(),1300)}
 function hud(){$('score').textContent=num(shown);$('time').textContent=fmt(G.time);$('clock').classList.toggle('low',G.time<11);$('houses').textContent=G.done+' / '+houses.length;
-  $('mult').hidden=G.combo<2;$('mult').textContent='× '+Math.min(G.combo,5);document.querySelector('#boost i').style.transform=`scaleX(${G.boost/100})`}
+  $('mult').hidden=G.combo<2;$('mult').textContent='× '+Math.min(G.combo,5)}
 
 /* ---------- presents ---------- */
 const GRAV=30;
@@ -887,24 +874,23 @@ function finish(won){dropCam=null;clearStars();const bonus=won?Math.ceil(G.time)
 
 /* ---------- autopilot for the title and result screens ---------- */
 let autoT=null;
-function autopilot(){const left=houses.filter(h=>!h.done);if(!left.length)return{x:-.22,y:clamp((ground(P.pos.x,P.pos.z)+24-P.pos.y)*.2,-1,1),b:false,d:false};
+function autopilot(){const left=houses.filter(h=>!h.done);if(!left.length)return{x:-.22,y:clamp((ground(P.pos.x,P.pos.z)+24-P.pos.y)*.2,-1,1),d:false};
   const head=h=>wrap(Math.atan2(h.ch.x-P.pos.x,h.ch.z-P.pos.z)-P.yaw),dist=h=>Math.hypot(h.ch.x-P.pos.x,h.ch.z-P.pos.z);
   if(!autoT||autoT.done||!houses.includes(autoT))autoT=left.sort((a,b)=>dist(a)+Math.abs(head(a))*22-dist(b)-Math.abs(head(b))*22)[0];
   const a=head(autoT),d=dist(autoT),tight=d<Math.abs(Math.sin(a))*44&&Math.abs(a)>.35&&d<44;
   let want=autoT.ch.y+7;for(const o of obstacles)if(Math.hypot(o.x-P.pos.x-Math.sin(P.yaw)*18,o.z-P.pos.z-Math.cos(P.yaw)*18)<o.r+16)want=Math.max(want,o.top+4);
-  return{x:tight?0:clamp(-a*2.6,-1,1),y:clamp((want-P.pos.y)*.3,-1,1),b:false,d:locked===autoT}}
+  return{x:tight?0:clamp(-a*2.6,-1,1),y:clamp((want-P.pos.y)*.3,-1,1),d:locked===autoT}}
 
 /* ---------- flight ---------- */
 let camYaw=0,tickS=11;const camPos=V(0,30,-160),look=V();
 function flight(dt){
-  let c;if(G.auto||state!=='play')c=autopilot();else c={x:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+stick.x,-1,1),y:clamp((key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)+stick.y,-1,1),b:key.ShiftLeft||key.ShiftRight||tBoost,d:key.Space||tDrop};
+  let c;if(G.auto||state!=='play')c=autopilot();else c={x:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+stick.x,-1,1),y:clamp((key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)+stick.y,-1,1),d:key.Space||tDrop};
   /* early villages: with the keys released, the sleigh eases towards the next house and a good dropping height */
   let ease=1;if(help>0&&state==='play'&&!G.auto&&next&&!next.done&&!dropCam){const dx=next.ch.x-P.pos.x,dz=next.ch.z-P.pos.z,a=wrap(Math.atan2(dx,dz)-P.yaw),d=Math.hypot(dx,dz);
     if(d<38&&Math.abs(a)>.6)ease=lerp(1,.45,help); /* a tighter turn, so that circling a house always leads to it */
     if(Math.abs(c.x)<.1&&Math.abs(a)<.9&&d>5)c.x=clamp(-a*2,-.6,.6)*help;if(Math.abs(c.y)<.1&&d<90)c.y=clamp((next.ch.y+8-P.pos.y)*.09,-.45,.45)*help}
   const r=Math.hypot(P.pos.x,P.pos.z);if(r>WORLD){const a=wrap(Math.atan2(-P.pos.x,-P.pos.z)-P.yaw);if(Math.abs(a)>.5)c.x=lerp(c.x,-Math.sign(a),clamp((r-WORLD)/22,0,1))}
-  surge-=dt;const boosting=surge>0||c.b&&G.boost>1;G.boost=clamp(G.boost+(boosting&&surge<=0?-30:0)*dt,0,100);
-  P.speed=damp(P.speed,cruise*(boosting?1.65:ease),boosting?3.5:1.8,dt);
+  P.speed=damp(P.speed,cruise*ease,1.8,dt);
   {const v=Math.max(P.speed,9);lead.turn=-c.x*1.4*Math.pow(cruise/25,.6)*(1+.35*help)/v;lead.climb=Math.atan2(c.y*15*Math.min(1,Math.sqrt(cruise/25)),v)*.95}
   P.rate=damp(P.rate,-c.x*1.4*Math.pow(cruise/25,.6)*(1+.35*help),5,dt);P.yaw+=P.rate*dt;P.vy=damp(P.vy,c.y*15*Math.min(1,Math.sqrt(cruise/25)),4.5,dt);
   P.pitch=damp(P.pitch,Math.atan2(P.vy,P.speed)*.85,8,dt);P.roll=damp(P.roll,-P.rate*.36,6,dt);
@@ -921,9 +907,9 @@ function flight(dt){
     if(hit||soft){P.bump=hit?1.1:.5;P.vy=hit?17:8;P.speed*=hit?.45:lerp(.75,1,help);const q=V(x,y,z);burst(q,hit?40:22,7,['#a9bce6','#8fa6d6'],.9,.9);
       if(state==='play'){if(!calm)shake=hit?1:.4;sfx[hit?'bump':'miss']();if(hit&&penalty){G.time-=penalty;pop(q,`−${penalty} s`,true)}}break}}
   if(c.d){if(!dropHeld||G.auto||state!=='play')drop();dropHeld=true}else dropHeld=false;
-  for(const s of stars){if(s.gone)continue;if(s.off>0){s.off-=dt;s.o.visible=s.off<=0;continue}s.o.rotation.y=clockT*2+s.o.position.x;
+  for(const s of stars){if(s.gone)continue;s.o.rotation.y=clockT*2.6+s.spin;
     const mid=V(P.pos.x+Math.sin(P.yaw)*7,P.pos.y+1,P.pos.z+Math.cos(P.yaw)*7);const o=s.o.position;
-    if(state==='play'&&(o.distanceTo(P.pos)<5||o.distanceTo(mid)<7)){if(s.pud){s.gone=true;s.o.visible=false;G.time+=6;burst(o,40,7,['#fff4e0','#ff5a4a','#6dff8a'],1.1,.75,-3);sfx.pud();pop(o,'+6 s');continue}s.off=20;s.o.visible=false;G.boost=Math.min(100,G.boost+35);surge=1.1;G.score+=50;burst(o,26,6,['#ff8a2a','#7dff8a','#ffcf5c'],.9,.6,-3);sfx.star();pop(o,'+50')}}
+    if(state==='play'&&(o.distanceTo(P.pos)<5+help*2||o.distanceTo(mid)<6+help*3)){s.gone=true;s.o.visible=false;G.score+=s.kind.pts;burst(o,s.kind.pts>20?34:20,6,s.kind.spark,.9,.6,-3);sfx.coin(s.kind.pts>20);pop(o,'+'+s.kind.pts)}}
   for(const b of balloons){b.a+=b.v/b.r*dt;const x=Math.sin(b.a)*b.r,z=Math.cos(b.a)*b.r;b.o.position.set(x,damp(b.o.position.y||ground(x,z)+b.h,Math.max(ground(x,z)+b.h,surface(x,z)+13),1.5,dt),z);b.o.rotation.y=clockT*.25}
   runTrain(dt);
   if(spin)spin.g.rotation[spin.axis]=clockT*spin.v;
@@ -932,8 +918,8 @@ function flight(dt){
       w.I.setMatrixAt(i,m4.makeRotationY(h).setPosition(x,y,z));w.Q.setMatrixAt(i,m4.makeTranslation(x+Math.sin(h)*.5+Math.cos(h)*.4,y+.75,z+Math.cos(h)*.5-Math.sin(h)*.4))});w.I.instanceMatrix.needsUpdate=w.Q.instanceMatrix.needsUpdate=true}
   if(skaters)skaters.rotation.y=clockT*.16;
   /* stardust from the runners */
-  for(let i=0;i<(boosting?4:2);i++){const b=-1.8-Math.random();spark(V(P.pos.x+Math.sin(P.yaw)*b+R1()*.9,P.pos.y+.2+R1()*.2,P.pos.z+Math.cos(P.yaw)*b+R1()*.9),V(vel.x*.15+R1(),R1(),vel.z*.15+R1()),1.1,.34,boosting?'#ffb24a':pick2(),-1.5)}
-  fovKick=damp(fovKick,boosting&&!calm?11:0,4,dt)}
+  for(let i=0;i<2;i++){const b=-1.8-Math.random();spark(V(P.pos.x+Math.sin(P.yaw)*b+R1()*.9,P.pos.y+.2+R1()*.2,P.pos.z+Math.cos(P.yaw)*b+R1()*.9),V(vel.x*.15+R1(),R1(),vel.z*.15+R1()),1.1,.34,pick2(),-1.5)}
+}
 const pick2=()=>['#ffcf5c','#ffe9a8','#8fd0ff'][Math.random()*3|0];
 
 /* the team is a chain: Rudolph answers the controls first and each row behind follows a moment later,
@@ -980,7 +966,7 @@ function cameraMove(dt){const wide=camera.aspect<1;
   camera.lookAt(look);if(state==='play'&&!calm)camera.rotateZ(-P.roll*.16);
   if(dropCam&&dropCam.t>.1&&state!=='title'){const d=dropCam,k=sstep(d.t,.1,1.2);camera.position.copy(d.at);camera.position.y-=k*.8;look.copy(d.g.dead||d.g.in?d.to:d.g.p).lerp(d.to,.45);d.look?d.look.lerp(look,1-Math.exp(-dt*9)):d.look=look.clone();camera.up.set(0,1,0);camera.lookAt(d.look)}
   if(shake>0){shake=Math.max(0,shake-dt*2.4);camera.position.x+=R1()*shake*.5;camera.position.y+=R1()*shake*.5}
-  const f=dropCam&&dropCam.t>.1?(wide?64:50):(wide?76:64)+fovKick;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix()}}
+  const f=dropCam&&dropCam.t>.1?(wide?64:50):(wide?76:64);if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix()}}
 
 /* ---------- next house and pointer ---------- */
 function nearest(){ /* keep the chosen house until it is served or another is far closer */
