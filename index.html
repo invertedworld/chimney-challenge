@@ -56,6 +56,9 @@ h1,h2,.num{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-heig
 .pop.bad{color:#ffb3a0;font-size:24px}
 @keyframes pop{0%{transform:translate(-50%,0) scale(.5);opacity:0}15%{transform:translate(-50%,-14px) scale(1.15);opacity:1}100%{transform:translate(-50%,-80px) scale(1);opacity:0}}
 #corner{position:fixed;right:20px;bottom:20px;display:flex;gap:10px}
+#corner button{width:46px;height:46px;padding:0;display:grid;place-items:center}#corner button[hidden]{display:none}
+#corner svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#corner .f{fill:currentColor}
+#corner .off,#corner [aria-pressed=false] .on{display:none}#corner [aria-pressed=false] .off{display:inline;stroke:#ff8a7a;stroke-width:2.600}#corner [aria-pressed=false]{color:#fdf6e699}
 button{font:700 18px "Alegreya Sans",sans-serif;color:var(--ink);background:#0c1c3acc;border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:6px 16px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 button.go{background:var(--red);border-color:var(--red);font-size:23px;font-weight:800;padding:12px 34px;box-shadow:0 6px 0 #74101b}
@@ -75,14 +78,17 @@ button.go:hover{background:#dc2c3c}button.go:active{transform:translateY(4px);bo
 kbd{display:inline-block;min-width:32px;text-align:center;font:800 15px "Alegreya Sans",sans-serif;color:#13233f;background:var(--ink);border-radius:6px;padding:4px 9px;margin-right:5px;box-shadow:0 3px 0 #a89f8c}
 #touch{display:none}
 .touch #touch{display:block}.touch #keys{display:none}
-.touch.playing #music{display:none}
-.touch #corner{top:88px;bottom:auto;right:14px;flex-direction:column}
+.touch #corner{right:auto;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
 #stick{position:fixed;left:26px;bottom:30px;width:140px;height:140px;border-radius:50%;border:3px solid #fdf6e699;background:#0c1c3a66}
 #stick i{position:absolute;left:41px;top:41px;width:52px;height:52px;border-radius:50%;background:var(--ink)}
 #touch button{position:fixed;border-radius:50%;padding:0}
 #tDrop{right:24px;bottom:34px;width:104px;height:104px;background:var(--red);font-size:22px}
 #tBoost{right:124px;bottom:122px;width:74px;height:74px}
 @media(max-width:600px){#left{left:14px}#right{right:14px}#screen{justify-content:flex-end;padding-bottom:9vh;background:linear-gradient(#08163100 35%,#081631e0 80%)}}
+@media(orientation:portrait){.touch #stick{bottom:80px}.touch #tDrop{bottom:84px}.touch #tBoost{bottom:172px}.touch #screen{padding-bottom:88px}}
+@media(orientation:portrait) and (max-height:580px){.touch #meter{top:20%}.touch #bar{height:130px}}
+@media(max-width:350px){#tBoost{width:62px;height:62px;right:104px}}
+@media(orientation:landscape) and (max-height:480px){.touch #meter{right:212px;top:26%}.touch #bar{height:140px}.touch #banner{top:32%}}
 @media(prefers-reduced-motion:reduce){@keyframes win{0%,100%{opacity:0}15%,75%{opacity:1}}#clock.low .num{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -114,7 +120,7 @@ kbd{display:inline-block;min-width:32px;text-align:center;font:800 15px "Alegrey
     <span><kbd>P</kbd></span><span>Pause</span>
   </div>
 </div>
-<div id="corner"><button id="mute" aria-pressed="false">Sound on</button><button id="music" aria-pressed="true">Music on</button><button id="pause" hidden>Pause</button></div>
+<div id="corner"><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.600a7.600 7.600 0 0 1 0 10.800"/><path class="off" d="M15.500 9.500l5 5m0-5l-5 5"/></svg></button><button id="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><ellipse class="f" cx="6.600" cy="17.500" rx="2.600" ry="2.100"/><ellipse class="f" cx="16.600" cy="15.500" rx="2.600" ry="2.100"/><path class="off" d="M4 4l16 16"/></svg></button><button id="pause" aria-label="Pause" title="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button></div>
 
 <script type="module">
 import * as T from 'three';
@@ -794,9 +800,10 @@ $('go').onclick=()=>{audio();
   G.auto=false;play();{const p=plan(level);banner(p.name,`Village ${level+1}, ${p.n} houses${p.wind?', wind '+Math.round(p.wind*8)+' km/h':''}`)}};
 function pause(){if(state!=='play')return;state='pause';show('Paused',null,'Resume')}
 $('pause').onclick=pause;addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else ac?.resume()});
-const muteLabel=()=>{$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)};muteLabel();
+function iconState(b,name,on){b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',on);b.title=name+(on?' on':' off')}
+const muteLabel=()=>{iconState($('mute'),'Sound',!muted)};muteLabel();
 $('mute').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.8;try{localStorage.setItem('chimney-muted',muted?'1':'0')}catch{}muteLabel();if(state==='play')$('mute').blur()};
-const musicLabel=()=>{$('music').textContent=tune?'Music on':'Music off';$('music').setAttribute('aria-pressed',tune)};musicLabel();
+const musicLabel=()=>{iconState($('music'),'Music',tune)};musicLabel();
 function toggleMusic(){tune=!tune;audio();if(music)music.gain.setTargetAtTime(tune?.34:0,ac.currentTime,.05);try{localStorage.setItem('chimney-music',tune?'1':'0')}catch{}musicLabel()}
 $('music').onclick=toggleMusic;for(const b of['mute','music'])$(b).addEventListener('click',e=>{if(e.detail)$(b).blur()});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const c=e.code;
